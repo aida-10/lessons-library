@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ heading }}</h1>
+<form method="post" class="mt-3">
+  <div class="mb-3">
+    <label class="form-label" for="name">Project name</label>
+    <input class="form-control" id="name" name="name" maxlength="100"
+           value="{{ project.name if project else '' }}" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="description">Description</label>
+    <textarea class="form-control" id="description" name="description"
+              rows="3">{{ project.description if project and project.description else '' }}</textarea>
+  </div>
+  <div class="row mb-3">
+    <div class="col">
+      <label class="form-label" for="start_date">Start date</label>
+      <input class="form-control" type="date" id="start_date" name="start_date"
+             value="{{ project.start_date if project and project.start_date else '' }}">
+    </div>
+    <div class="col">
+      <label class="form-label" for="end_date">End date</label>
+      <input class="form-control" type="date" id="end_date" name="end_date"
+             value="{{ project.end_date if project and project.end_date else '' }}">
+    </div>
+  </div>
+  <div class="mb-3">
+    <label class="form-label" for="status">Status</label>
+    <select class="form-select" id="status" name="status">
+      {% for option in ["Active", "Completed", "On hold"] %}
+      <option value="{{ option }}" {% if project and project.status == option %}selected{% endif %}>{{ option }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button class="btn btn-primary" type="submit">Save</button>
+  <a class="btn btn-secondary" href="{{ url_for('list_projects') }}">Cancel</a>
+</form>
+{% endblock %}
