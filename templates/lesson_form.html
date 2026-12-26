@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ heading }}</h1>
+<form method="post" class="mt-3">
+  <div class="mb-3">
+    <label class="form-label" for="project_id">Project</label>
+    <select class="form-select" id="project_id" name="project_id" required>
+      {% for project in projects %}
+      <option value="{{ project.id }}"
+        {% if lesson and lesson.project_id == project.id %}selected{% endif %}>
+        {{ project.name }}
+      </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label" for="title">Lesson title</label>
+    <input class="form-control" id="title" name="title" maxlength="150"
+           value="{{ lesson.title if lesson else '' }}" required>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label" for="description">Description</label>
+    <textarea class="form-control" id="description" name="description"
+              rows="4">{{ lesson.description if lesson and lesson.description else '' }}</textarea>
+  </div>
+
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <label class="form-label" for="lesson_type">Type</label>
+      <select class="form-select" id="lesson_type" name="lesson_type">
+        {% for option in lesson_types %}
+        <option value="{{ option }}"
+          {% if lesson and lesson.lesson_type == option %}selected{% endif %}>
+          {{ option }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label class="form-label" for="impact">Impact (1 = low, 5 = high)</label>
+      <select class="form-select" id="impact" name="impact">
+        {% for n in range(1, 6) %}
+        <option value="{{ n }}"
+          {% if (lesson and lesson.impact == n) or (not lesson and n == 3) %}selected{% endif %}>
+          {{ n }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label class="form-label d-block">Themes</label>
+    {% if themes %}
+      {% for theme in themes %}
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="checkbox" id="theme{{ theme.id }}"
+               name="theme_ids" value="{{ theme.id }}"
+               {% if lesson and theme in lesson.themes %}checked{% endif %}>
+        <label class="form-check-label" for="theme{{ theme.id }}">{{ theme.name }}</label>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="text-muted mb-0">
+        No themes yet. <a href="{{ url_for('add_theme') }}">Add a theme</a> first.
+      </p>
+    {% endif %}
+  </div>
+
+  <button class="btn btn-primary" type="submit">Save</button>
+  <a class="btn btn-secondary" href="{{ url_for('list_lessons') }}">Cancel</a>
+</form>
+{% endblock %}

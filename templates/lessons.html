@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1>Lessons</h1>
+  <a class="btn btn-primary" href="{{ url_for('add_lesson') }}">Log a lesson</a>
+</div>
+
+{% if lessons %}
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Title</th><th>Project</th><th>Type</th><th>Impact</th>
+      <th>Themes</th><th>Logged</th><th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for lesson in lessons %}
+    <tr>
+      <td>{{ lesson.title }}</td>
+      <td>{{ lesson.project.name }}</td>
+      <td>
+        {% if lesson.lesson_type == "Went well" %}
+          <span class="badge badge-well">Went well</span>
+        {% else %}
+          <span class="badge badge-bad">Went badly</span>
+        {% endif %}
+      </td>
+      <td>{{ lesson.impact }} / 5</td>
+      <td>
+        {% for theme in lesson.themes %}
+          <span class="badge theme-badge">{{ theme.name }}</span>
+        {% endfor %}
+      </td>
+      <td>{{ lesson.date_logged }}</td>
+      <td>
+        <a class="btn btn-sm btn-outline-secondary"
+           href="{{ url_for('edit_lesson', lesson_id=lesson.id) }}">Edit</a>
+        <form method="post" class="d-inline"
+              action="{{ url_for('delete_lesson', lesson_id=lesson.id) }}"
+              onsubmit="return confirm('Delete this lesson?');">
+          <button class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="mt-4">No lessons yet. Click "Log a lesson" to record what went well or badly on a project.</p>
+{% endif %}
+{% endblock %}

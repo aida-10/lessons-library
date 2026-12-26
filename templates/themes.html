@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1>Themes</h1>
+  <a class="btn btn-primary" href="{{ url_for('add_theme') }}">Add theme</a>
+</div>
+
+{% if themes %}
+<table class="table table-striped">
+  <thead>
+    <tr><th>Theme</th><th>Lessons tagged</th><th>Actions</th></tr>
+  </thead>
+  <tbody>
+    {% for theme in themes %}
+    <tr>
+      <td>{{ theme.name }}</td>
+      <td>{{ theme.lessons|length }}</td>
+      <td>
+        <a class="btn btn-sm btn-outline-secondary"
+           href="{{ url_for('edit_theme', theme_id=theme.id) }}">Edit</a>
+        <form method="post" class="d-inline"
+              action="{{ url_for('delete_theme', theme_id=theme.id) }}"
+              onsubmit="return confirm('Delete this theme?');">
+          <button class="btn btn-sm btn-outline-danger">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="mt-4">No themes yet. Click "Add theme" to create one, such as Communication, Testing or Planning.</p>
+{% endif %}
+{% endblock %}

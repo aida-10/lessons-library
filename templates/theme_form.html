@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ heading }}</h1>
+<form method="post" class="mt-3">
+  <div class="mb-3">
+    <label class="form-label" for="name">Theme name</label>
+    <input class="form-control" id="name" name="name" maxlength="50"
+           value="{{ theme.name if theme else '' }}" required>
+  </div>
+  <button class="btn btn-primary" type="submit">Save</button>
+  <a class="btn btn-secondary" href="{{ url_for('list_themes') }}">Cancel</a>
+</form>
+{% endblock %}

@@ -1,0 +1,155 @@
+/* Lessons Learned Library: Fujitsu-inspired theme (red, white, grey, charcoal) */
+
+:root {
+  --brand-red: #E60012;
+  --brand-red-dark: #B8000E;
+  --charcoal: #2B2B2B;
+  --light-grey: #F4F4F4;
+  --mid-grey: #D9D9D9;
+}
+
+body {
+  background-color: var(--light-grey);
+  color: var(--charcoal);
+  font-family: "Segoe UI", Arial, sans-serif;
+  line-height: 1.6;
+}
+
+/* Navigation */
+.navbar {
+  background-color: var(--charcoal);
+  border-bottom: 4px solid var(--brand-red);
+}
+
+.navbar-brand {
+  font-weight: 600;
+}
+
+.navbar .nav-link {
+  color: #FFFFFF;
+  padding: 0.5rem 1rem;
+  border-bottom: 3px solid transparent;
+}
+
+.navbar .nav-link:hover {
+  border-bottom-color: var(--brand-red);
+}
+
+/* Headings */
+h1 {
+  font-size: 1.8rem;
+  font-weight: 600;
+  border-left: 5px solid var(--brand-red);
+  padding-left: 0.75rem;
+  margin-bottom: 0;
+}
+
+/* Buttons */
+.btn-primary {
+  --bs-btn-bg: #E60012;
+  --bs-btn-border-color: #E60012;
+  --bs-btn-hover-bg: #B8000E;
+  --bs-btn-hover-border-color: #B8000E;
+  --bs-btn-active-bg: #9E000C;
+  --bs-btn-active-border-color: #9E000C;
+  --bs-btn-focus-shadow-rgb: 230, 0, 18;
+}
+
+.btn-secondary {
+  --bs-btn-bg: #2B2B2B;
+  --bs-btn-border-color: #2B2B2B;
+  --bs-btn-hover-bg: #4A4A4A;
+  --bs-btn-hover-border-color: #4A4A4A;
+  --bs-btn-active-bg: #1A1A1A;
+  --bs-btn-active-border-color: #1A1A1A;
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: #2B2B2B;
+  --bs-btn-border-color: #2B2B2B;
+  --bs-btn-hover-bg: #2B2B2B;
+  --bs-btn-hover-border-color: #2B2B2B;
+  --bs-btn-hover-color: #FFFFFF;
+  --bs-btn-active-bg: #1A1A1A;
+  --bs-btn-active-border-color: #1A1A1A;
+}
+
+.btn-outline-danger {
+  --bs-btn-color: #B8000E;
+  --bs-btn-border-color: #B8000E;
+  --bs-btn-hover-bg: #B8000E;
+  --bs-btn-hover-border-color: #B8000E;
+  --bs-btn-active-bg: #9E000C;
+  --bs-btn-active-border-color: #9E000C;
+}
+
+/* Tables */
+.table {
+  --bs-table-bg: #FFFFFF;
+  --bs-table-striped-bg: #F9F9F9;
+  border: 1px solid var(--mid-grey);
+  margin-top: 1.5rem;
+}
+
+.table > thead > tr > th {
+  background-color: var(--charcoal);
+  color: #FFFFFF;
+  border-bottom: 3px solid var(--brand-red);
+  font-weight: 600;
+}
+
+.table > tbody > tr > td {
+  vertical-align: middle;
+}
+
+/* Forms */
+form.mt-3 {
+  background-color: #FFFFFF;
+  padding: 1.5rem;
+  border: 1px solid var(--mid-grey);
+  border-radius: 6px;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--brand-red);
+  box-shadow: 0 0 0 0.2rem rgba(230, 0, 18, 0.2);
+}
+
+.form-check-input:checked {
+  background-color: var(--brand-red);
+  border-color: var(--brand-red);
+}
+
+.form-check-input:focus {
+  border-color: var(--brand-red);
+  box-shadow: 0 0 0 0.2rem rgba(230, 0, 18, 0.2);
+}
+
+/* Badges used on the Lessons page */
+.badge-well {
+  background-color: var(--mid-grey);
+  color: var(--charcoal);
+}
+
+.badge-bad {
+  background-color: var(--brand-red);
+  color: #FFFFFF;
+}
+
+.theme-badge {
+  background-color: var(--charcoal);
+  color: #FFFFFF;
+  font-weight: 400;
+  margin-right: 0.25rem;
+}
+
+/* Footer */
+.site-footer {
+  margin-top: 3rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--mid-grey);
+  color: #6B6B6B;
+  font-size: 0.9rem;
+  text-align: center;
+}

@@ -114,6 +114,151 @@ def delete_project(project_id):
     flash("Project deleted.", "success")
     return redirect(url_for("list_projects"))
 
+LESSON_TYPES = ["Went well", "Went badly"]
+
+
+def validate_lesson_form():
+    """Return an error message if the lesson form is invalid, otherwise None."""
+    if not request.form["title"].strip():
+        return "Lesson title is required."
+    if not request.form.get("project_id"):
+        return "Please choose a project."
+    if request.form["lesson_type"] not in LESSON_TYPES:
+        return "Please choose a lesson type."
+    if request.form["impact"] not in ["1", "2", "3", "4", "5"]:
+        return "Impact must be between 1 and 5."
+    return None
+
+
+def fill_lesson_from_form(lesson):
+    """Copy the submitted form values onto a lesson object."""
+    lesson.title = request.form["title"].strip()
+    lesson.description = request.form["description"].strip()
+    lesson.lesson_type = request.form["lesson_type"]
+    lesson.impact = int(request.form["impact"])
+    lesson.project_id = int(request.form["project_id"])
+    selected_ids = [int(theme_id) for theme_id in request.form.getlist("theme_ids")]
+    lesson.themes = Theme.query.filter(Theme.id.in_(selected_ids)).all()
+
+@app.route("/lessons")
+def list_lessons():
+    lessons = Lesson.query.order_by(Lesson.date_logged.desc(), Lesson.id.desc()).all()
+    return render_template("lessons.html", lessons=lessons)
+
+
+@app.route("/lessons/add", methods=["GET", "POST"])
+def add_lesson():
+    projects = Project.query.order_by(Project.name).all()
+    themes = Theme.query.order_by(Theme.name).all()
+    if not projects:
+        flash("Add a project before logging a lesson.", "warning")
+        return redirect(url_for("add_project"))
+    if request.method == "POST":
+        error = validate_lesson_form()
+        if error:
+            flash(error, "danger")
+        else:
+            lesson = Lesson()
+            fill_lesson_from_form(lesson)
+            db.session.add(lesson)
+            db.session.commit()
+            flash("Lesson added.", "success")
+            return redirect(url_for("list_lessons"))
+    return render_template(
+        "lesson_form.html",
+        lesson=None,
+        projects=projects,
+        themes=themes,
+        lesson_types=LESSON_TYPES,
+        heading="Log a lesson",
+    )
+
+
+@app.route("/lessons/<int:lesson_id>/edit", methods=["GET", "POST"])
+def edit_lesson(lesson_id):
+    lesson = db.get_or_404(Lesson, lesson_id)
+    projects = Project.query.order_by(Project.name).all()
+    themes = Theme.query.order_by(Theme.name).all()
+    if request.method == "POST":
+        error = validate_lesson_form()
+        if error:
+            flash(error, "danger")
+        else:
+            fill_lesson_from_form(lesson)
+            db.session.commit()
+            flash("Lesson updated.", "success")
+            return redirect(url_for("list_lessons"))
+    return render_template(
+        "lesson_form.html",
+        lesson=lesson,
+        projects=projects,
+        themes=themes,
+        lesson_types=LESSON_TYPES,
+        heading="Edit lesson",
+    )
+
+
+@app.route("/lessons/<int:lesson_id>/delete", methods=["POST"])
+def delete_lesson(lesson_id):
+    lesson = db.get_or_404(Lesson, lesson_id)
+    db.session.delete(lesson)
+    db.session.commit()
+    flash("Lesson deleted.", "success")
+    return redirect(url_for("list_lessons"))
+
+
+
+@app.route("/themes")
+def list_themes():
+    themes = Theme.query.order_by(Theme.name).all()
+    return render_template("themes.html", themes=themes)
+
+
+@app.route("/themes/add", methods=["GET", "POST"])
+def add_theme():
+    if request.method == "POST":
+        name = request.form["name"].strip()
+        if not name:
+            flash("Theme name is required.", "danger")
+            return render_template("theme_form.html", theme=None, heading="Add theme")
+        if Theme.query.filter(db.func.lower(Theme.name) == name.lower()).first():
+            flash("That theme already exists.", "danger")
+            return render_template("theme_form.html", theme=None, heading="Add theme")
+        db.session.add(Theme(name=name))
+        db.session.commit()
+        flash("Theme added.", "success")
+        return redirect(url_for("list_themes"))
+    return render_template("theme_form.html", theme=None, heading="Add theme")
+
+
+@app.route("/themes/<int:theme_id>/edit", methods=["GET", "POST"])
+def edit_theme(theme_id):
+    theme = db.get_or_404(Theme, theme_id)
+    if request.method == "POST":
+        name = request.form["name"].strip()
+        if not name:
+            flash("Theme name is required.", "danger")
+            return render_template("theme_form.html", theme=theme, heading="Edit theme")
+        duplicate = Theme.query.filter(
+            db.func.lower(Theme.name) == name.lower(), Theme.id != theme.id
+        ).first()
+        if duplicate:
+            flash("That theme already exists.", "danger")
+            return render_template("theme_form.html", theme=theme, heading="Edit theme")
+        theme.name = name
+        db.session.commit()
+        flash("Theme updated.", "success")
+        return redirect(url_for("list_themes"))
+    return render_template("theme_form.html", theme=theme, heading="Edit theme")
+
+
+@app.route("/themes/<int:theme_id>/delete", methods=["POST"])
+def delete_theme(theme_id):
+    theme = db.get_or_404(Theme, theme_id)
+    db.session.delete(theme)
+    db.session.commit()
+    flash("Theme deleted.", "success")
+    return redirect(url_for("list_themes"))
 
 if __name__ == "__main__":
     app.run(debug=True)
