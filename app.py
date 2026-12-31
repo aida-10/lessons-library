@@ -260,5 +260,24 @@ def delete_theme(theme_id):
     flash("Theme deleted.", "success")
     return redirect(url_for("list_themes"))
 
+@app.route("/dashboard")
+def dashboard():
+    """Show simple summary counts for projects, lessons and themes."""
+    projects = Project.query.order_by(Project.name).all()
+    themes = Theme.query.order_by(Theme.name).all()
+    lessons = Lesson.query.all()
+
+    well_count = sum(1 for lesson in lessons if lesson.lesson_type == "Went well")
+    badly_count = len(lessons) - well_count
+
+    return render_template(
+        "dashboard.html",
+        projects=projects,
+        themes=themes,
+        total_lessons=len(lessons),
+        well_count=well_count,
+        badly_count=badly_count,
+    )
+
 if __name__ == "__main__":
     app.run(debug=True)
