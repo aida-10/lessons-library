@@ -1,10 +1,11 @@
+import os
 from datetime import date, datetime
 
 from flask import Flask, flash, redirect, render_template, request, url_for
 from flask_sqlalchemy import SQLAlchemy
 
 app = Flask(__name__)
-app.config["SECRET_KEY"] = "change-this-before-deploying"
+app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "dev-only-key")
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///lessons.db"
 db = SQLAlchemy(app)
 
@@ -44,9 +45,72 @@ class Theme(db.Model):
     name = db.Column(db.String(50), nullable=False, unique=True)
 
 
+def seed_sample_data():
+    """Add fictional demo data if the database is empty (used on the hosted site)."""
+    if Project.query.first():
+        return
+
+    themes = {
+        name: Theme(name=name)
+        for name in ["Communication", "Testing", "Planning", "Deployment"]
+    }
+    projects = {
+        "Customer Portal Upgrade": Project(
+            name="Customer Portal Upgrade",
+            description="Fictional demo project.",
+            status="Completed",
+        ),
+        "Mobile App Launch": Project(
+            name="Mobile App Launch",
+            description="Fictional demo project.",
+            status="Active",
+        ),
+        "Data Migration": Project(
+            name="Data Migration",
+            description="Fictional demo project.",
+            status="Completed",
+        ),
+    }
+    samples = [
+        ("Customer Portal Upgrade", "Requirements changed late in the project",
+         "Went badly", 4, ["Communication", "Planning"]),
+        ("Customer Portal Upgrade", "Weekly demos kept the client engaged",
+         "Went well", 5, ["Communication"]),
+        ("Customer Portal Upgrade", "Deployment checklist was skipped",
+         "Went badly", 4, ["Testing", "Planning", "Deployment"]),
+        ("Mobile App Launch", "Automated tests caught bugs early",
+         "Went well", 5, ["Testing", "Planning"]),
+        ("Mobile App Launch", "No time left for user testing",
+         "Went badly", 5, ["Testing", "Planning"]),
+        ("Mobile App Launch", "Clear release plan agreed upfront",
+         "Went well", 4, ["Planning"]),
+        ("Data Migration", "Rollback plan saved us during cutover",
+         "Went well", 5, ["Planning", "Deployment"]),
+        ("Data Migration", "Test data did not match real data",
+         "Went badly", 3, ["Testing"]),
+        ("Data Migration", "Client not warned about maintenance window",
+         "Went badly", 3, ["Communication"]),
+        ("Data Migration", "Daily stand-ups sped up decisions",
+         "Went well", 2, ["Communication"]),
+    ]
+
+    db.session.add_all(list(themes.values()) + list(projects.values()))
+    for project_name, title, lesson_type, impact, theme_names in samples:
+        db.session.add(
+            Lesson(
+                title=title,
+                lesson_type=lesson_type,
+                impact=impact,
+                project=projects[project_name],
+                themes=[themes[name] for name in theme_names],
+            )
+        )
+    db.session.commit()
+
+
 with app.app_context():
     db.create_all()
-
+    seed_sample_data()
 
 def parse_date(value):
     """Turn a form date string (YYYY-MM-DD) into a date, or None if empty."""
